@@ -21,3 +21,5 @@ wwwroot/lib/
 # Datasource local storage ignored files
 /dataSources/
 /dataSources.local.xml
+SocialNetwork/appsettings.json
+SocialNetwork/appsettings.Development.json
