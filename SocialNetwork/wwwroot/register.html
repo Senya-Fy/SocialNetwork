@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Регистрация в соцсети</title>
+    <style>
+        .register-form {
+            max-width: 300px;
+            margin: 50px auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .error-message {
+            color: red;
+            font-size: 14px;
+            white-space: pre-line;
+        }
+    </style>
+</head>
+<body>
+
+<div class="register-form">
+    <h2>Регистрация</h2>
+
+    <input type="text" id="username" placeholder="Имя пользователя" required>
+    <input type="email" id="email" placeholder="Email" required>
+    <input type="password" id="password" placeholder="Пароль" required>
+
+    <button id="registerBtn">Создать аккаунт</button>
+
+    <div id="errorBlock" class="error-message"></div>
+
+    <p><a href="index.html">⬅️ Назад к списку друзей</a></p>
+</div>
+
+<script src="auth.js"></script>
+</body>
+</html>

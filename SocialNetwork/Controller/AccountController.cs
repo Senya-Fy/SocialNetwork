@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using SocialNetwork.DTOs;
 using SocialNetwork.Model;
 using SocialNetwork.Repository;
 using SocialNetwork.Repository.Interface;
@@ -25,7 +26,7 @@ public class AccountController : ControllerBase
     }
 
     // GET: api/account/5
-    [HttpGet("{id}")]
+    [HttpGet("{id:int}")]
     public async Task<IActionResult> GetById(int id)
     {
         var account = await _repository.GetByIdAsync(id);
@@ -44,6 +45,39 @@ public class AccountController : ControllerBase
         return Ok(account);
     }
 
+    // POST: api/account/register
+    [HttpPost("/api/account/register")]
+    public async Task<IActionResult> Register([FromBody] RegisterDto registerDto)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+        
+        // 🌟 Получаем всех пользователей из базы через ваш метод GetAllAsync()
+        var allAccounts = await _repository.GetAllAsync();
+    
+        // Проверяем, есть ли уже в базе пользователь с таким же именем (игнорируя регистр букв)
+        bool isUsernameTaken = allAccounts.Any(a => a.UserName.Equals(registerDto.UserName, StringComparison.OrdinalIgnoreCase));
+        
+        if (isUsernameTaken)
+        {
+            return BadRequest(new { message = "Пользователь с таким именем уже зарегистрирован." });
+        }
+
+        var newAccount = new Account()
+        {
+            UserName = registerDto.UserName,
+            Email = registerDto.Email,
+            Password = registerDto.Password
+            // todo добавить хэширование
+        };
+        await _repository.AddAsync(newAccount);
+        
+        return Ok(new { message = "Account created successfully" ,
+            userId = newAccount.Id });
+    }
+    
     // PUT: api/account/5
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(int id, Account account)
