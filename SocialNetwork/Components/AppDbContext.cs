@@ -17,22 +17,22 @@ public class AppDbContext : DbContext
     {
         modelBuilder.Entity<Friend>(entity =>
         {
-            // 🔑 Составной PRIMARY KEY
+            // Составной PRIMARY KEY
             entity.HasKey(f => new { f.AccountId, f.FriendId });
 
-            // 🔗 FK: account_id → account(id)
+            //  FK: account_id → account(id)
             entity.HasOne(f => f.Account)
                 .WithMany()
                 .HasForeignKey(f => f.AccountId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // 🔗 FK: friend_id → account(id)
+            //  FK: friend_id → account(id)
             entity.HasOne(f => f.FriendAccount)
                 .WithMany()
                 .HasForeignKey(f => f.FriendId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // ❗ запрет дружбы с самим собой
+            //  запрет дружбы с самим собой
             entity.HasCheckConstraint("CK_Friend_NotSelf",
                 "\"account_id\" <> \"friend_id\"");
         });

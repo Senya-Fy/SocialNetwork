@@ -23,3 +23,5 @@ wwwroot/lib/
 /dataSources.local.xml
 SocialNetwork/appsettings.json
 SocialNetwork/appsettings.Development.json
+SocialNetwork/requests.http
+SocialNetwork/Migrations

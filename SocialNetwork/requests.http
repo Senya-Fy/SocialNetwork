@@ -1,0 +1,8 @@
+﻿@host = http://localhost:5063
+
+###
+// List of friends
+GET {{host}}/api/Friend
+
+###
+// todo дописать пару запросов на свой вкус

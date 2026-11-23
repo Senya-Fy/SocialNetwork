@@ -10,6 +10,7 @@ namespace SocialNetwork.Controller;
 [Route("api/[controller]")]
 public class AccountController : ControllerBase
 {
+    
     private readonly IAccountRepository _repository;
 
     public AccountController(IAccountRepository repository)
@@ -54,7 +55,7 @@ public class AccountController : ControllerBase
             return BadRequest(ModelState);
         }
         
-        // 🌟 Получаем всех пользователей из базы через ваш метод GetAllAsync()
+        // Получаем всех пользователей из базы через метод GetAllAsync()
         var allAccounts = await _repository.GetAllAsync();
     
         // Проверяем, есть ли уже в базе пользователь с таким же именем (игнорируя регистр букв)
@@ -96,4 +97,6 @@ public class AccountController : ControllerBase
         await _repository.DeleteAsync(id);
         return NoContent();
     }
+    
+    // todo добавить логирование процессов при запуске и выполнении команд
 }
