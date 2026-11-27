@@ -1,8 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using SocialNetwork.DTOs;
 using SocialNetwork.Model;
-using SocialNetwork.Repository;
 using SocialNetwork.Repository.Interface;
+using BCrypt.Net;
+using SocialNetwork.Service.Interface;
 
 namespace SocialNetwork.Controller;
 
@@ -12,10 +13,11 @@ public class AccountController : ControllerBase
 {
     
     private readonly IAccountRepository _repository;
-
-    public AccountController(IAccountRepository repository)
+    private readonly IPasswordHasher _passwordHasher; 
+    public AccountController(IAccountRepository repository, IPasswordHasher passwordHasher)
     {
         _repository = repository;
+        _passwordHasher = passwordHasher;
     }
 
     // GET: api/account
@@ -66,17 +68,18 @@ public class AccountController : ControllerBase
             return BadRequest(new { message = "Пользователь с таким именем уже зарегистрирован." });
         }
 
-        var newAccount = new Account()
+        var newAccount = new Account
         {
             UserName = registerDto.UserName,
-            Email = registerDto.Email,
-            Password = registerDto.Password
-            // todo добавить хэширование
+            Email = registerDto.Email.Trim(),
+            Password = _passwordHasher.HashPassword(registerDto.Password),
         };
         await _repository.AddAsync(newAccount);
         
         return Ok(new { message = "Account created successfully" ,
             userId = newAccount.Id });
+        
+        // todo от нескольких нажатий создается несколько дублированных аккаунтов
     }
     
     // PUT: api/account/5
@@ -99,4 +102,29 @@ public class AccountController : ControllerBase
     }
     
     // todo добавить логирование процессов при запуске и выполнении команд
+
+    [HttpPost("/api/account/login")]
+    public async Task<IActionResult> Login([FromBody] LoginDto loginDto)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        var allAccounts = await _repository.GetAllAsync();
+
+        var account = allAccounts.FirstOrDefault(a => a.Email.Equals(loginDto.Email.Trim(), StringComparison.OrdinalIgnoreCase));
+
+        if (account == null || !_passwordHasher.VerifyHashedPassword(loginDto.Password, account.Password))
+        {
+            return Unauthorized(new { message = "Неверный Email или пароль." });
+        }
+        
+        return Ok(new
+        {
+            message = "Вход выполнен успешно",
+            userId = account.Id,
+            userName = account.UserName
+        });
+    }
 }

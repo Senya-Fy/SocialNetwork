@@ -52,11 +52,15 @@
     <header>
         <div class="px-3 py-2 border-bottom mb-3">
             <div class="container d-flex flex-wrap justify-content-center">
-                <form class="col-12 col-lg-auto mb-2 mb-lg-0 me-lg-auto">
-                </form>
+
+                <div class="col-12 col-lg-auto mb-2 mb-lg-0 me-lg-auto">
+                    <button class="btn btn-outline-primary" data-bs-toggle="offcanvas" data-bs-target="#topDrawer">
+                        ☰ Меню
+                    </button>
+                </div>
 
                 <div class="text-end">
-                    <button type="button" class="btn btn-light text-dark me-2">Login</button>
+                    <button type="button" onclick="location.href='login.html'" class="btn btn-light text-dark me-2">Login</button>
                     <button type="button" onclick="location.href='register.html'" class="btn btn-primary">Sign-up
                     </button>
                 </div>
@@ -82,7 +86,7 @@
                             <input id="AccountId" class="form-control" placeholder="Account Id"/>
                         </div>
                         <div class="col-sm-4">
-                            <label for="FriendId"></label><input id="FriendId" class="form-control" placeholder="Friend ID"/>
+                            <input id="FriendId" class="form-control" placeholder="Friend ID"/>
                         </div>
                         <div class="col-sm-4">
                             <input id="Status" class="form-control" placeholder="Status"/>
@@ -153,7 +157,8 @@
                         data.forEach(f => {
                             const li = document.createElement("li");
                             li.innerHTML = `User ${f.accountId} → ${f.friendId} (${f.status})
-                <button onclick="deleteFriend(${f.accountId}, ${f.friendId})"> Удалить </button>`;
+                             <button onclick="deleteFriend(${f.accountId}, ${f.friendId})"> Удалить </button>`;
+                            
                             list.appendChild(li);
                         });
 

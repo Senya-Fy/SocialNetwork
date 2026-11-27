@@ -5,6 +5,8 @@ using Microsoft.EntityFrameworkCore;
 using SocialNetwork.Components;
 using SocialNetwork.Repository;
 using SocialNetwork.Repository.Interface;
+using SocialNetwork.Service;
+using SocialNetwork.Service.Interface;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -24,6 +26,7 @@ builder.Services.AddScoped<IAccountRepository, AccountRepository>();
 builder.Services.AddScoped<IMessageRepository, MessageRepository>();
 builder.Services.AddScoped<IFriendRepository, FriendRepository>();
 builder.Services.AddScoped<IGroupsRepository, GroupsRepository>();
+builder.Services.AddScoped<IPasswordHasher, BCryptPasswordHasher>();
 builder.Services.AddControllers();
 
 // Этот код заставляет C# отсканировать все ваши контроллеры и составить их список
