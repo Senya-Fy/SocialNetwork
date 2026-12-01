@@ -3,6 +3,7 @@ using SocialNetwork.DTOs;
 using SocialNetwork.Model;
 using SocialNetwork.Repository.Interface;
 using BCrypt.Net;
+using SocialNetwork.Repository;
 using SocialNetwork.Service.Interface;
 
 namespace SocialNetwork.Controller;
@@ -14,10 +15,14 @@ public class AccountController : ControllerBase
     
     private readonly IAccountRepository _repository;
     private readonly IPasswordHasher _passwordHasher; 
-    public AccountController(IAccountRepository repository, IPasswordHasher passwordHasher)
+    private readonly JwtService _jwtService;
+    
+    public AccountController(IAccountRepository repository, IPasswordHasher passwordHasher,
+        JwtService jwtService)
     {
         _repository = repository;
         _passwordHasher = passwordHasher;
+        _jwtService = jwtService;
     }
 
     // GET: api/account
@@ -56,30 +61,41 @@ public class AccountController : ControllerBase
         {
             return BadRequest(ModelState);
         }
+
+        //var userName = registerDto.UserName.Trim();
+        var email = registerDto.Email.Trim();
+
+        var users = await _repository.GetAllAsync();
         
-        // Получаем всех пользователей из базы через метод GetAllAsync()
-        var allAccounts = await _repository.GetAllAsync();
-    
-        // Проверяем, есть ли уже в базе пользователь с таким же именем (игнорируя регистр букв)
-        bool isUsernameTaken = allAccounts.Any(a => a.UserName.Equals(registerDto.UserName, StringComparison.OrdinalIgnoreCase));
+        bool isEmailTaken = users.Any(a =>
+            a.Email.Equals(email, StringComparison.OrdinalIgnoreCase));
         
-        if (isUsernameTaken)
+        if (isEmailTaken)
         {
-            return BadRequest(new { message = "Пользователь с таким именем уже зарегистрирован." });
+            return Conflict(new
+            {
+                message = "Пользователь с таким email уже зарегистрирован."
+            });
         }
 
         var newAccount = new Account
         {
             UserName = registerDto.UserName,
-            Email = registerDto.Email.Trim(),
+            Email = email,
             Password = _passwordHasher.HashPassword(registerDto.Password),
         };
+       
         await _repository.AddAsync(newAccount);
         
-        return Ok(new { message = "Account created successfully" ,
-            userId = newAccount.Id });
+        var token = _jwtService.GenerateJwtToken(newAccount);
         
-        // todo от нескольких нажатий создается несколько дублированных аккаунтов
+        return Ok(new
+        {
+            message = "Account created successfully",
+            token = token,
+            userId = newAccount.Id,
+            userName = newAccount.UserName
+        });
     }
     
     // PUT: api/account/5
@@ -119,12 +135,49 @@ public class AccountController : ControllerBase
         {
             return Unauthorized(new { message = "Неверный Email или пароль." });
         }
+
+        var token = _jwtService.GenerateJwtToken(account);
         
         return Ok(new
         {
             message = "Вход выполнен успешно",
+            token = token,
             userId = account.Id,
             userName = account.UserName
         });
     }
+
+    [HttpPost("/api/account/reset-password")]
+    public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordDto resetPasswordDto)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        var allAccounts = await _repository.GetAllAsync();
+        var account = allAccounts.FirstOrDefault(a => 
+            a.Email.Equals(resetPasswordDto.Email?.Trim(),
+                StringComparison.OrdinalIgnoreCase));
+
+        if (account == null)
+        {
+            return BadRequest(new
+                {
+                    message = "User not find."
+                });
+        }
+
+        account.Password = _passwordHasher.HashPassword(resetPasswordDto.NewPassword);
+        await _repository.UpdateAsync(account);
+        var token = _jwtService.GenerateJwtToken(account);
+        
+        return Ok(new
+        {
+            message = "Пароль успешно изменен.",
+            token = token,
+            userId = account.Id,
+        });
+    }
+    
 }

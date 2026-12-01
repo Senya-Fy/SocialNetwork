@@ -1,7 +1,7 @@
-/*using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Authorization.JwtBearer;*/
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
-
+using Microsoft.IdentityModel.Tokens;
 using SocialNetwork.Components;
 using SocialNetwork.Repository;
 using SocialNetwork.Repository.Interface;
@@ -27,29 +27,44 @@ builder.Services.AddScoped<IMessageRepository, MessageRepository>();
 builder.Services.AddScoped<IFriendRepository, FriendRepository>();
 builder.Services.AddScoped<IGroupsRepository, GroupsRepository>();
 builder.Services.AddScoped<IPasswordHasher, BCryptPasswordHasher>();
+builder.Services.AddScoped<JwtService>();
 builder.Services.AddControllers();
 
-// Этот код заставляет C# отсканировать все ваши контроллеры и составить их список
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(
+                    builder.Configuration["Jwt:Key"]!
+                )
+            ),
+
+            ClockSkew = TimeSpan.Zero
+        };
+    });
+
 var app = builder.Build();
 
-// Этот код включает ту самую красивую веб-страницу, когда приложение запущено
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI(); 
 }
-// middleware
-/*app.MapGet("/", context =>
-{
-    context.Response.Redirect("api/friend");
-    return Task.CompletedTask;
-});*/
 
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapControllers();
-app.UseDefaultFiles(); // ищет index.html
+app.UseDefaultFiles();
 app.UseStaticFiles();
 app.UseCors("AllowAll");
 app.Run();

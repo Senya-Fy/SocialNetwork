@@ -99,6 +99,10 @@
                         <div id="errorBlock" class="text-danger text-center mt-3 small"></div>
 
                         <p class="text-center mt-4 mb-0">
+                            <a href="reset.html" class="text-decoration-none">Сброс пароля</a>
+                        </p>
+                        
+                        <p class="text-center mt-4 mb-0">
                             <a href="index.html" class="text-decoration-none">⬅️ Назад к списку друзей</a>
                         </p>
 
@@ -146,8 +150,6 @@
                                     localStorage.setItem("token", data.token);
                                     localStorage.setItem("userId", data.userId || "");
                                     localStorage.setItem("userName", data.userName || "");
-
-                                    // 4. ПЕРЕХОД НА ДРУГУЮ СТРАНИЦУ
                                     window.location.href = "profile.html";
                                 } else {
                                     errorBlock.textContent = "Сервер не вернул токен.";

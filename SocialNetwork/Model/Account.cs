@@ -11,11 +11,11 @@ public class Account
     public int Id { get; set; }   // станет PRIMARY KEY
     
     [Column("username")]
-    public string UserName { get; set; }
+    public string? UserName { get; set; }
     
     [Column("email")]
-    public string Email { get; set; }
+    public string? Email { get; set; }
     
     [Column("password")]
-    public string Password { get; set; }
+    public string? Password { get; set; }
 }
