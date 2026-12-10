@@ -19,9 +19,9 @@ public class JwtService
     public string GenerateJwtToken(Account account)
     {
         var key = _configuration["Jwt:Key"];
-        var issuer = _configuration["Jwt: issuer"];
-        var audience = _configuration["Jwt: audience"];
-        var expires = _configuration["Jwt: expires"];
+        var issuer = _configuration["Jwt:Issuer"];
+        var audience = _configuration["Jwt:Audience"];
+        var expires = _configuration["Jwt:ExpireMinutes"];
 
         var securityKey = new SymmetricSecurityKey(Convert.FromBase64String(key!));
         var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256); 

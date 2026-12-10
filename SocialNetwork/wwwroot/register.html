@@ -59,7 +59,9 @@
                 </div>
 
                 <div class="text-end">
-                    <button type="button" onclick="location.href='login.html'" class="btn btn-light text-dark me-2">Login</button>
+                    <button type="button" onclick="location.href='login.html'" class="btn btn-light text-dark me-2">
+                        Login
+                    </button>
                     <button type="button" onclick="location.href='register.html'" class="btn btn-primary">Sign-up
                     </button>
 
@@ -83,18 +85,17 @@
                 <div class="card-body p-4">
                     <h2 class="text-center mb-4">Регистрация</h2>
                     <div class="row justify-content-center">
-
-
                         <div class="col-10 col-sm-8 col-md-6">
                             <div class="register-container d-flex flex-column gap-3">
-                                <label for="username"></label>
-                                <input type="text" id="username" placeholder="Имя пользователя" required>
-                                <label for="email"></label>
-                                <input type="email" id="email" placeholder="Email" required>
-                                <label for="password"></label>
-                                <input type="password" id="password" placeholder="Пароль" required>
-
-                                <button type="submit" id="registerBtn">Создать аккаунт</button>
+                                <form id="registerForm">
+                                    <label for="username"></label>
+                                    <input type="text" id="username" placeholder="Имя пользователя" required>
+                                    <label for="email"></label>
+                                    <input type="email" id="email" placeholder="Email" required>
+                                    <label for="password"></label>
+                                    <input type="password" id="password" placeholder="Пароль" required>
+                                    <button type="submit">Создать аккаунт</button>
+                                </form>
                             </div>
                         </div>
 
@@ -106,49 +107,52 @@
 
                         <script>
                             const API_URL = "http://localhost:5063/api/account/register";
-                            document.getElementById("registerBtn").addEventListener("submit", async (event) => {
+                            document.getElementById("registerForm").addEventListener("submit", async (event) => {
                                 event.preventDefault();
-                            
-                            console.log("REGISTER CLICKED");
-                            const errorBlock = document.getElementById("errorBlock");
-                            const username = document.getElementById("username").value.trim();
-                            const email = document.getElementById("email").value.trim();
-                            const password = document.getElementById("password").value.trim();
+                                try {
+                                    console.log("REGISTER CLICKED");
+                                    const errorBlock = document.getElementById("errorBlock");
+                                    const username = document.getElementById("username").value.trim();
+                                    const email = document.getElementById("email").value.trim();
+                                    const password = document.getElementById("password").value;
 
-                            const RegisterDto = {
-                                username: username,
-                                email: email,
-                                password: password,
-                            };
+                                    const RegisterDto = {
+                                        username: username,
+                                        email: email,
+                                        password: password,
+                                    };
 
-                            const response = await fetch(
-                                API_URL,
-                                {
-                                    method: "POST",
-                                    body: JSON.stringify(RegisterDto),
-                                    headers: {"Content-Type": "application/json"},
+                                    const response = await fetch(
+                                        API_URL,
+                                        {
+                                            method: "POST",
+                                            body: JSON.stringify(RegisterDto),
+                                            headers: {"Content-Type": "application/json"},
+                                        }
+                                    );
+
+                                    if (!response.ok) {
+                                        console.log("Ошибка сервера", response.status);
+                                        const error = await response.json();
+                                        errorBlock.textContent = error.message;
+                                        return;
+                                    }
+
+                                    console.log("response.status", response.status);
+
+                                    const data = await response.json();
+                                    if (data.token) {
+                                        localStorage.setItem("token", data.token);
+                                        localStorage.setItem("userId", data.userId || "");
+                                        localStorage.setItem("userName", data.userName || "");
+                                        window.location.href = "profile.html";
+                                    } else {
+                                        errorBlock.textContent = "Сервер не вернул токен.";
+                                    }
+                                } catch (error) {
+                                    console.error("Ошибка запроса:", error);
+                                    errorBlock.textContent = "Не удалось связаться с сервером.";
                                 }
-                            );
-
-                            if (!response.ok) {
-                                console.log("Ошибка сервера", response.status);
-                                const error = await response.text();
-                                errorBlock.textContent = error.message;
-                                return;
-                            }
-                                
-                            console.log("response.status", response.status);
-
-                            const data = await response.json();
-                            if (data.token) {
-                                localStorage.setItem("token", data.token);
-                                localStorage.setItem("userId", data.userId || "");
-                                localStorage.setItem("userName", data.userName || "");
-                                window.location.href = "profile.html";
-                            } else {
-                                errorBlock.textContent = "Сервер не вернул токен.";
-                            }
-                            
                             });
 
                         </script>

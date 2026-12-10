@@ -68,4 +68,12 @@ public class FriendRepository : IFriendRepository
             await _context.SaveChangesAsync();
         }
     }
+
+    public async Task<List<Account>> GetFriendsAsync(int accountId)
+    {
+        return await _context.Friend
+            .Where(f => f.AccountId == accountId)
+            .Select(f => f.FriendAccount!)
+            .ToListAsync();
+    }
 }

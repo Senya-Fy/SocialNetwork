@@ -1,8 +1,10 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using SocialNetwork.DTOs;
 using SocialNetwork.Model;
 using SocialNetwork.Repository.Interface;
 using BCrypt.Net;
+using Microsoft.AspNetCore.Authorization;
 using SocialNetwork.Repository;
 using SocialNetwork.Service.Interface;
 
@@ -12,7 +14,6 @@ namespace SocialNetwork.Controller;
 [Route("api/[controller]")]
 public class AccountController : ControllerBase
 {
-    
     private readonly IAccountRepository _repository;
     private readonly IPasswordHasher _passwordHasher; 
     private readonly JwtService _jwtService;
@@ -116,8 +117,6 @@ public class AccountController : ControllerBase
         await _repository.DeleteAsync(id);
         return NoContent();
     }
-    
-    // todo добавить логирование процессов при запуске и выполнении команд
 
     [HttpPost("/api/account/login")]
     public async Task<IActionResult> Login([FromBody] LoginDto loginDto)
@@ -129,9 +128,17 @@ public class AccountController : ControllerBase
 
         var allAccounts = await _repository.GetAllAsync();
 
-        var account = allAccounts.FirstOrDefault(a => a.Email.Equals(loginDto.Email.Trim(), StringComparison.OrdinalIgnoreCase));
+        var account = allAccounts.FirstOrDefault(a => a.Email!.Equals(loginDto.Email.Trim(), StringComparison.OrdinalIgnoreCase));
 
-        if (account == null || !_passwordHasher.VerifyHashedPassword(loginDto.Password, account.Password))
+        if (account == null)
+        {
+            return BadRequest(new
+            {
+                message = "User not find."
+            });
+        }
+        
+        if (!_passwordHasher.VerifyHashedPassword(loginDto.Password, account.Password!))
         {
             return Unauthorized(new { message = "Неверный Email или пароль." });
         }
@@ -167,6 +174,14 @@ public class AccountController : ControllerBase
                     message = "User not find."
                 });
         }
+        
+        if (resetPasswordDto.NewPassword == null)
+        {
+            return BadRequest(new
+            {
+                message = "Введите пароль."
+            });
+        }
 
         account.Password = _passwordHasher.HashPassword(resetPasswordDto.NewPassword);
         await _repository.UpdateAsync(account);
@@ -177,6 +192,44 @@ public class AccountController : ControllerBase
             message = "Пароль успешно изменен.",
             token = token,
             userId = account.Id,
+        });
+    }
+
+    [Authorize]
+    [HttpGet("/api/account/profile")]
+    public async Task<IActionResult> GetProfile()
+    {
+        var profileId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (profileId == null)
+        {
+            return Unauthorized();
+        }
+        
+        var accounts = await _repository.GetAllAsync();
+        var account = accounts.FirstOrDefault(a => a.Id.ToString() == profileId);
+        if (account == null)
+        {
+            return NotFound(new
+            {
+                message = "Account not found."
+            });
+        }
+        
+        // var friends = await _repository.GetFriendsAsync(account.Id);
+
+        return Ok(new
+        {
+            userId = account.Id,
+            userName = account.UserName,
+            email = account.Email,
+
+           /* friends = friends.Select(f => new
+            {
+                userId = f.Id,
+                userName = f.UserName,
+                email = f.Email
+            })
+            */
         });
     }
     

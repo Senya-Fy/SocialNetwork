@@ -1,5 +1,9 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using SocialNetwork.DTOs;
 using SocialNetwork.Model;
 using SocialNetwork.Repository.Interface;
 
@@ -85,4 +89,34 @@ public class FriendController : ControllerBase
         await _repository.AddAsync(friend);
         return Ok(friend);
     }*/
+
+    [Authorize]
+    [HttpGet("/api/account/profile")]
+    public async Task<IActionResult> GetFriendsList()
+    {
+        var profile = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (profile == null)
+        {
+            return NotFound(new {
+                message =  "Profile not found"
+            });
+        }
+        
+        bool result = int.TryParse(profile, out int accountId);
+        if (!result)
+        {
+            return NotFound(new {
+                message =  "Profile not found"
+            });
+        }
+        
+        var friends = await _repository.GetFriendsAsync(accountId);
+        
+        return Ok(
+            friends.Select(f => new FriendDto
+            {
+                Id = f.Id,
+                UserName = f.UserName
+            }));
+    }
 }

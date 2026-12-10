@@ -108,12 +108,10 @@
                                 const errorBlock = document.getElementById("errorBlock");
                                 const email = document.getElementById("email").value.trim();
                                 const password = document.getElementById("password").value;
-                                //const token = document.getElementById("token").value;
                                 errorBlock.textContent = "";
 
                                 const ResetPasswordDto = {
                                     email: email,
-                                    //token: token,
                                     newPassword: password,
                                 };
 
@@ -140,7 +138,6 @@
                                 console.log("response.status", response.status);
 
                                 const data = await response.json();
-                                
                                 localStorage.removeItem("token");
                                 
                                 if (data.token) {
@@ -152,7 +149,6 @@
                                 } else {
                                     errorBlock.textContent = "Сервер не вернул токен.";
                                 }
-
                             });
                         </script>
 
