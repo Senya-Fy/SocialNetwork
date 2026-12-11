@@ -48,23 +48,19 @@
 
 <main>
 
-    <header>
-        <div class="px-3 py-2 border-bottom mb-3">
-            <div class="container d-flex flex-wrap justify-content-center">
-
-                <div class="col-12 col-lg-auto mb-2 mb-lg-0 me-lg-auto">
-                    <button class="btn btn-outline-primary" data-bs-toggle="offcanvas" data-bs-target="#topDrawer">
-                        ☰ Меню
-                    </button>
+    <header class="border-bottom mb-3">
+        <div class="container py-2">
+            <div class="d-flex align-items-center justify-content-between gap-2 flex-nowrap">
+                <button type="button" class="btn btn-outline-primary flex-shrink-0"
+                        data-bs-toggle="offcanvas" data-bs-target="#topDrawer">
+                    ☰ Меню
+                </button>
+                <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                    <button type="button" onclick="location.href='login.html'"
+                            class="btn btn-light text-dark">Login</button>
+                    <button type="button" onclick="location.href='register.html'"
+                            class="btn btn-primary">Sign-up</button>
                 </div>
-
-                <div class="text-end">
-                    <button type="button" onclick="location.href='login.html'" class="btn btn-light text-dark me-2">Login</button>
-                    <button type="button" onclick="location.href='register.html'" class="btn btn-primary">Sign-up
-                    </button>
-
-                </div>
-
             </div>
         </div>
     </header>
