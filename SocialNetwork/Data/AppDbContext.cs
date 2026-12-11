@@ -1,6 +1,6 @@
 using SocialNetwork.Model;
 
-namespace SocialNetwork.Components;
+namespace SocialNetwork.Data;
 
 using Microsoft.EntityFrameworkCore;
 

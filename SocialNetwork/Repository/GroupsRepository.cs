@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using SocialNetwork.Components;
+using SocialNetwork.Data;
 using SocialNetwork.Model;
 using SocialNetwork.Repository.Interface;
 

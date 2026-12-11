@@ -1,7 +1,6 @@
-using System.Diagnostics.CodeAnalysis;
+using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using SocialNetwork.DTOs;
 using SocialNetwork.Model;
@@ -91,27 +90,24 @@ public class FriendController : ControllerBase
     }*/
 
     [Authorize]
-    [HttpGet("/api/account/profile")]
+    [HttpGet("/api/account/friends")]
     public async Task<IActionResult> GetFriendsList()
     {
-        var profile = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        // With MapInboundClaims=false JWT keeps short names (sub), not ClaimTypes.NameIdentifier.
+        var profile = User.FindFirstValue(JwtRegisteredClaimNames.Sub)
+                      ?? User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (profile == null)
         {
-            return NotFound(new {
-                message =  "Profile not found"
-            });
+            return Unauthorized();
         }
-        
-        bool result = int.TryParse(profile, out int accountId);
-        if (!result)
+
+        if (!int.TryParse(profile, out int accountId))
         {
-            return NotFound(new {
-                message =  "Profile not found"
-            });
+            return Unauthorized();
         }
-        
+
         var friends = await _repository.GetFriendsAsync(accountId);
-        
+
         return Ok(
             friends.Select(f => new FriendDto
             {

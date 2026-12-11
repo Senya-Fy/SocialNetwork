@@ -1,8 +1,7 @@
-using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using SocialNetwork.Components;
+using SocialNetwork.Data;
 using SocialNetwork.Repository;
 using SocialNetwork.Repository.Interface;
 using SocialNetwork.Service;

@@ -1,7 +1,6 @@
 ﻿using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Microsoft.IdentityModel.Tokens;
-using SocialNetwork.DTOs;
 using SocialNetwork.Model;
 
 
@@ -26,21 +25,22 @@ public class JwtService
         var securityKey = new SymmetricSecurityKey(Convert.FromBase64String(key!));
         var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256); 
 
+        // Use JWT short claim names so they match MapInboundClaims=false on the bearer middleware.
         var claims = new[]
         {
-            new Claim(ClaimTypes.NameIdentifier, account.Id.ToString()),
-            new Claim(ClaimTypes.Name, account.UserName),
-            new Claim(ClaimTypes.Email, account.Email)
+            new Claim(JwtRegisteredClaimNames.Sub, account.Id.ToString()),
+            new Claim(JwtRegisteredClaimNames.UniqueName, account.UserName ?? string.Empty),
+            new Claim(JwtRegisteredClaimNames.Email, account.Email ?? string.Empty)
         };
 
         var token = new JwtSecurityToken(
             issuer: issuer,
             audience: audience,
             claims: claims,
-            expires: DateTime.Now.AddMinutes(Convert.ToDouble(_configuration["Jwt:ExpireMinutes"])),
+            expires: DateTime.UtcNow.AddMinutes(Convert.ToDouble(_configuration["Jwt:ExpireMinutes"])),
             signingCredentials: credentials
         );
-        
+
         return new JwtSecurityTokenHandler().WriteToken(token); 
     }
     

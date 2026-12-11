@@ -1,9 +1,9 @@
+using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using SocialNetwork.DTOs;
 using SocialNetwork.Model;
 using SocialNetwork.Repository.Interface;
-using BCrypt.Net;
 using Microsoft.AspNetCore.Authorization;
 using SocialNetwork.Repository;
 using SocialNetwork.Service.Interface;
@@ -199,14 +199,15 @@ public class AccountController : ControllerBase
     [HttpGet("/api/account/profile")]
     public async Task<IActionResult> GetProfile()
     {
-        var profileId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (profileId == null)
+        // JwtSecurityTokenHandler writes NameIdentifier as "sub"; MapInboundClaims=false keeps "sub".
+        var profileId = User.FindFirstValue(JwtRegisteredClaimNames.Sub)
+                        ?? User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (profileId == null || !int.TryParse(profileId, out var accountId))
         {
             return Unauthorized();
         }
-        
-        var accounts = await _repository.GetAllAsync();
-        var account = accounts.FirstOrDefault(a => a.Id.ToString() == profileId);
+
+        var account = await _repository.GetByIdAsync(accountId);
         if (account == null)
         {
             return NotFound(new
@@ -214,22 +215,13 @@ public class AccountController : ControllerBase
                 message = "Account not found."
             });
         }
-        
-        // var friends = await _repository.GetFriendsAsync(account.Id);
 
+        // Never return password/hash to the client.
         return Ok(new
         {
             userId = account.Id,
             userName = account.UserName,
-            email = account.Email,
-
-           /* friends = friends.Select(f => new
-            {
-                userId = f.Id,
-                userName = f.UserName,
-                email = f.Email
-            })
-            */
+            email = account.Email
         });
     }
     
